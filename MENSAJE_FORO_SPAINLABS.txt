@@ -1,0 +1,72 @@
+[b][PROYECTO / BETA] RIG Print Server ESP32 para controlar e imprimir con Marlin sin Raspberry Pi[/b]
+
+Hola a todos.
+
+Llevo un tiempo desarrollando y probando un pequeño servidor de impresión basado en ESP32. La idea es usar la propia microSD del ESP32 para guardar los G-code y enviarlos por UART a una placa con Marlin, sin Raspberry Pi y sin necesidad de pantalla física.
+
+La versión actual es la [b]V21.4[/b] y en mi máquina está funcionando bien, pero solo se ha probado de forma intensiva con esta combinación:
+
+[list]
+[*]ESP32 con UART2
+[*]BTT SKR v1.4
+[*]Marlin 2.0.6.1
+[*]UART a 115200 baudios
+[*]microSD externa conectada al SPI del ESP32
+[/list]
+
+El código se publica bajo licencia [b]GPL-3.0-only[/b] para que pueda estudiarse, probarse y mejorarse manteniendo abiertas las versiones redistribuidas.
+
+[b]¿Qué permite hacer?[/b]
+
+[list]
+[*]Subir, listar, borrar y seleccionar G-code desde el navegador.
+[*]Imprimir desde la microSD del ESP32 enviando los comandos a Marlin por UART.
+[*]Ver temperaturas, posición y estado de la impresora.
+[*]Mover ejes, hacer home y ajustar hotend, cama, ventilador, velocidad y flujo.
+[*]Usar una terminal G-code con una chuleta de comandos M.
+[*]Mostrar una pantalla exclusiva durante la impresión con temperaturas, cancelación y opciones.
+[*]Mostrar progreso temporal usando el comentario ;TIME: generado por el laminador.
+[*]Registrar eventos en una Black Box.
+[*]Recuperarse de determinados bloqueos mediante watchdog e IDLE guard.
+[*]Actualizar el ESP32 por OTA o desde la página web.
+[/list]
+
+La barra temporal empieza en 0 %, avanza de forma uniforme según el tiempo estimado del laminador, se mantiene como máximo en 99 % mientras la impresión sigue activa y pasa al 100 % al finalizar correctamente.
+
+[b]Lo que busco[/b]
+
+No quiero presentarlo como un producto terminado. Busco ayuda para revisar el código y, sobre todo, personas que quieran probarlo con otras placas, versiones de Marlin y modelos de ESP32. Me interesa especialmente comprobar:
+
+[list]
+[*]estabilidad de la microSD tras muchas subidas y borrados;
+[*]órdenes largas como M400, M109 y M190;
+[*]cancelación mientras Marlin responde busy: processing;
+[*]compatibilidad con G-code de Cura y otros laminadores;
+[*]posibles fallos de seguridad o bloqueos entre web, SD y UART.
+[/list]
+
+Incluyo un G-code llamado [b]XYTIME70.GCO[/b] para una primera prueba: no calienta, no extruye y solo ejecuta home y movimientos X/Y. Aun así, hay que comprobar antes que los recorridos sean seguros para cada máquina y no dejar la prueba sin vigilancia.
+
+[b]Cableado UART probado[/b]
+
+[code]
+SKR TX0  -> ESP32 GPIO16 (RX2)
+SKR RX0  <- ESP32 GPIO17 (TX2)
+SKR GND  -> ESP32 GND
+RST y NPWR: no conectar
+[/code]
+
+[b]Avisos importantes[/b]
+
+[list]
+[*]Es una beta experimental: probar bajo supervisión y con posibilidad de cortar alimentación.
+[*]No exponer los puertos 80 o 23 a Internet; está pensado para una LAN de confianza.
+[*]No conectar 12 V directamente al ESP32 ni a la microSD.
+[*]La copia pública lleva las credenciales Wi-Fi sustituidas por TU_WIFI y TU_CLAVE_WIFI.
+[/list]
+
+Si alguien lo prueba y encuentra un problema, agradecería que indicase placa, versión de Marlin, modelo de ESP32, velocidad UART, pasos exactos y el registro Black Box.
+
+Adjunto el paquete público V21.4 con firmware, licencia, README, G-code de prueba y dos capturas de la interfaz. Toda revisión o sugerencia será bienvenida.
+
+Gracias por adelantado.
